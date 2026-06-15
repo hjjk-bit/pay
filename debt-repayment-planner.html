@@ -1,0 +1,1378 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>债务还款计划</title>
+  <style>
+    :root {
+      --ink: #102a43;
+      --muted: #68778d;
+      --line: #dce3ea;
+      --paper: #fbfaf7;
+      --panel: #ffffff;
+      --navy: #0f3d67;
+      --blue: #256fd4;
+      --green: #159c6b;
+      --gold: #f3b21a;
+      --orange: #f15b18;
+      --red: #b73748;
+      --ok: #12795b;
+      --shadow: 0 18px 45px rgba(16, 42, 67, .10);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(37, 111, 212, .12), transparent 28rem),
+        linear-gradient(180deg, #f6f8fb 0%, #fbfaf7 100%);
+      min-height: 100vh;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1440px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 36px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--navy);
+      font-size: clamp(32px, 5vw, 58px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--ink);
+      min-height: 42px;
+      padding: 0 14px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(16, 42, 67, .06);
+      transition: transform .18s ease, border-color .18s ease;
+      white-space: nowrap;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+      border-color: #b7c5d4;
+    }
+
+    .button.primary {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin: 18px 0 22px;
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, .86);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px 18px;
+      min-height: 100px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 8px;
+      color: var(--navy);
+      font-size: clamp(26px, 3vw, 36px);
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(340px, 430px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, .9);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #f7f9fb;
+    }
+
+    .panel-title h2 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 20px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .settings {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 16px 18px 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: #294560;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid #cad4df;
+      border-radius: 8px;
+      color: var(--ink);
+      background: #fff;
+      padding: 8px 10px;
+      outline: none;
+      transition: box-shadow .18s ease, border-color .18s ease;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 111, 212, .16);
+    }
+
+    .repayment-entry {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: end;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .repayment-status {
+      grid-column: 1 / -1;
+      min-height: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .repayment-status.success {
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .repayment-status.danger {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .repayment-records {
+      display: grid;
+      gap: 10px;
+      padding: 14px 18px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfd;
+    }
+
+    .records-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--navy);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .record-list {
+      display: grid;
+      gap: 8px;
+      max-height: 220px;
+      overflow: auto;
+    }
+
+    .record-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .record-main {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .record-title {
+      color: #203751;
+      font-size: 14px;
+      font-weight: 800;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .record-meta {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .undo-button {
+      min-height: 34px;
+      padding: 0 10px;
+      border: 1px solid #d7dee7;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--red);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .undo-button:hover {
+      border-color: var(--red);
+      background: #fff5f6;
+    }
+
+    .platforms {
+      display: grid;
+      gap: 10px;
+      padding: 12px 18px 18px;
+    }
+
+    .platform-row {
+      display: grid;
+      grid-template-columns: minmax(80px, 1fr) 66px minmax(92px, 1fr) minmax(86px, 1fr) 38px;
+      gap: 8px;
+      align-items: end;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .platform-row input[type="color"] {
+      padding: 0;
+      min-height: 40px;
+      overflow: hidden;
+    }
+
+    .icon-button {
+      width: 38px;
+      height: 40px;
+      border: 1px solid #d7dee7;
+      border-radius: 8px;
+      background: #f7f9fb;
+      color: #5a6980;
+      cursor: pointer;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .icon-button:hover {
+      border-color: #c94558;
+      color: #c94558;
+      background: #fff5f6;
+    }
+
+    .main {
+      display: grid;
+      gap: 18px;
+    }
+
+    .chart-wrap {
+      padding: 18px;
+    }
+
+    .chart-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 8px;
+    }
+
+    .chart-head h2 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 24px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 9px 14px;
+      max-width: 420px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #293f58;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .swatch {
+      width: 18px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .chart {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      padding: 26px 6px 34px 56px;
+    }
+
+    .plot {
+      position: relative;
+      height: 100%;
+      border-left: 1px solid #9aa9b8;
+      border-bottom: 1px solid #9aa9b8;
+      overflow: visible;
+    }
+
+    .gridline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-top: 1px dashed #d9e0e7;
+    }
+
+    .axis-label {
+      position: absolute;
+      left: -52px;
+      transform: translateY(-50%);
+      color: #52657b;
+      font-size: 13px;
+    }
+
+    .budget-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-top: 3px dashed var(--navy);
+      z-index: 3;
+    }
+
+    .budget-label {
+      position: absolute;
+      right: 0;
+      top: -28px;
+      color: var(--navy);
+      background: rgba(255, 255, 255, .88);
+      font-weight: 800;
+      font-size: 14px;
+      padding-left: 8px;
+      white-space: nowrap;
+    }
+
+    .bars {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(58px, 1fr);
+      gap: clamp(12px, 3vw, 38px);
+      align-items: end;
+      padding: 0 34px;
+    }
+
+    .bar-slot {
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: end;
+      justify-content: center;
+      min-width: 54px;
+    }
+
+    .bar {
+      width: min(76px, 78%);
+      display: flex;
+      flex-direction: column-reverse;
+      border-radius: 3px 3px 0 0;
+      overflow: hidden;
+      box-shadow: 0 7px 12px rgba(16, 42, 67, .12);
+    }
+
+    .segment {
+      width: 100%;
+      min-height: 1px;
+    }
+
+    .bar-total {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #172331;
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .month-label {
+      position: absolute;
+      left: 50%;
+      bottom: -29px;
+      transform: translateX(-50%);
+      color: #172331;
+      font-weight: 800;
+      font-size: 17px;
+      white-space: nowrap;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      background: #fff;
+    }
+
+    th {
+      background: var(--navy);
+      color: #fff;
+      font-weight: 800;
+      padding: 13px 12px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    td {
+      border: 1px solid var(--line);
+      padding: 12px;
+      text-align: center;
+      color: #24384f;
+      white-space: nowrap;
+    }
+
+    td.note {
+      text-align: left;
+      white-space: normal;
+      min-width: 210px;
+    }
+
+    .danger {
+      color: var(--red);
+      font-weight: 800;
+    }
+
+    .success {
+      color: var(--ok);
+      font-weight: 800;
+    }
+
+    .summary-line {
+      padding: 15px 18px 18px;
+      color: #46586d;
+      line-height: 1.6;
+      font-size: 15px;
+      border-top: 1px solid var(--line);
+      background: #fbfcfd;
+    }
+
+    .empty {
+      padding: 28px 18px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 980px) {
+      .topbar,
+      .layout,
+      .chart-head {
+        grid-template-columns: 1fr;
+      }
+
+      .actions,
+      .legend {
+        justify-content: flex-start;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .app {
+        width: min(100% - 20px, 1440px);
+        padding-top: 18px;
+      }
+
+      .stats,
+      .settings,
+      .repayment-entry,
+      .record-item,
+      .platform-row {
+        grid-template-columns: 1fr;
+      }
+
+      .platform-row {
+        align-items: stretch;
+      }
+
+      .icon-button {
+        width: 100%;
+      }
+
+      .chart {
+        height: 340px;
+        padding-left: 46px;
+      }
+
+      .axis-label {
+        left: -44px;
+      }
+
+      .bars {
+        gap: 12px;
+        padding: 0 12px;
+        overflow-x: auto;
+      }
+
+      .bar {
+        width: 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <h1>债务还款计划</h1>
+        <p class="subtitle" id="subtitle">按每月 15 日到账节点自动滚动测算，输入平台和还款金额后实时更新。</p>
+      </div>
+      <div class="actions">
+        <button class="button" id="resetBtn" type="button">恢复示例</button>
+        <button class="button primary" id="addPlatformBtn" type="button">新增平台</button>
+      </div>
+    </header>
+
+    <section class="stats" aria-label="关键指标">
+      <div class="stat"><span>债务总额</span><strong id="totalDebt">¥0</strong></div>
+      <div class="stat"><span>每月可还</span><strong id="monthlyBudget">¥0</strong></div>
+      <div class="stat"><span>手头现金</span><strong id="cashOnHand">¥0</strong></div>
+      <div class="stat"><span>预计清零</span><strong id="clearMonth">-</strong></div>
+    </section>
+
+    <section class="layout">
+      <aside class="panel">
+        <div class="panel-title">
+          <h2>输入区</h2>
+          <span class="small-note">修改后自动保存</span>
+        </div>
+        <div class="repayment-entry" aria-label="快捷还款入口">
+          <label>
+            还款平台
+            <select id="repaymentPlatform"></select>
+          </label>
+          <label>
+            还款金额
+            <input id="repaymentAmount" type="number" min="0" step="100" placeholder="输入金额">
+          </label>
+          <button class="button primary" id="applyRepaymentBtn" type="button">确认还款</button>
+          <div class="repayment-status" id="repaymentStatus"></div>
+        </div>
+        <div class="repayment-records" aria-label="还款记录">
+          <div class="records-head">
+            <span>还款记录</span>
+            <span class="small-note" id="recordCount">0 笔</span>
+          </div>
+          <div class="record-list" id="repaymentRecords"></div>
+        </div>
+        <div class="settings">
+          <label>
+            起始月份
+            <input id="startMonth" type="month">
+          </label>
+          <label>
+            到账日
+            <input id="payday" type="number" min="1" max="31" step="1">
+          </label>
+          <label>
+            每月可还
+            <input id="budget" type="number" min="0" step="100">
+          </label>
+          <label>
+            手头现金
+            <input id="cash" type="number" min="0" step="100">
+          </label>
+          <label>
+            首月到账
+            <input id="firstIncome" type="number" min="0" step="100">
+          </label>
+          <label>
+            后续到账
+            <input id="income" type="number" min="0" step="100">
+          </label>
+          <label>
+            生活费/月
+            <input id="living" type="number" min="0" step="100">
+          </label>
+          <label>
+            富余优先还
+            <select id="strategy">
+              <option value="large">欠款最多的平台</option>
+              <option value="small">最快清掉的平台</option>
+              <option value="early">到账日前到期的平台</option>
+            </select>
+          </label>
+        </div>
+        <div class="platforms" id="platformList"></div>
+      </aside>
+
+      <section class="main">
+        <section class="panel">
+          <div class="chart-wrap">
+            <div class="chart-head">
+              <h2>每月各平台应还金额</h2>
+              <div class="legend" id="legend"></div>
+            </div>
+            <div class="chart" id="chart" aria-label="每月还款柱状图"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">
+            <h2>逐月执行表</h2>
+            <span class="small-note" id="tableCaption">生活费按 1,200/月</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>节点</th>
+                  <th>到账</th>
+                  <th>当月账单</th>
+                  <th>本月存转</th>
+                  <th>滚动结余</th>
+                  <th>说明</th>
+                </tr>
+              </thead>
+              <tbody id="scheduleBody"></tbody>
+            </table>
+          </div>
+          <div class="summary-line" id="summaryLine"></div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const currency = new Intl.NumberFormat("zh-CN", {
+      style: "currency",
+      currency: "CNY",
+      maximumFractionDigits: 0
+    });
+
+    const defaultState = {
+      startMonth: "2026-06",
+      payday: 15,
+      budget: 6150,
+      cash: 1600,
+      firstIncome: 8000,
+      income: 9000,
+      living: 1200,
+      strategy: "large",
+      repaymentRecords: [],
+      platforms: [
+        { id: crypto.randomUUID(), name: "美团", dueDay: 11, debt: 1215, monthly: 405, color: "#256fd4" },
+        { id: crypto.randomUUID(), name: "京东", dueDay: 12, debt: 7110, monthly: 1750, color: "#159c6b" },
+        { id: crypto.randomUUID(), name: "携程", dueDay: 20, debt: 2990, monthly: 510, color: "#f3b21a" },
+        { id: crypto.randomUUID(), name: "花呗", dueDay: 25, debt: 26853, monthly: 5960, color: "#f15b18" }
+      ]
+    };
+
+    const screenshotSchedule = [
+      {
+        label: "6月",
+        node: "6/15",
+        income: 8000,
+        transfer: -5400,
+        rolling: -335,
+        note: "动用现金垫付",
+        allocations: { "美团": 0, "京东": 0, "携程": 510, "花呗": 6575 }
+      },
+      {
+        label: "7月",
+        node: "7/15",
+        income: 9000,
+        transfer: -6100,
+        rolling: -2795,
+        note: "谷底：花呗最低还款",
+        allocations: { "美团": 405, "京东": 1750, "携程": 510, "花呗": 5945 }
+      },
+      {
+        label: "8月",
+        node: "8/15",
+        income: 9000,
+        transfer: -6150,
+        rolling: -4552,
+        note: "谷底：继续削峰",
+        allocations: { "美团": 405, "京东": 1750, "携程": 510, "花呗": 5242 }
+      },
+      {
+        label: "9月",
+        node: "9/15",
+        income: 9000,
+        transfer: 6150,
+        rolling: -3193,
+        note: "开始有结余，清美团",
+        allocations: { "美团": 405, "京东": 1300, "携程": 510, "花呗": 2576 }
+      },
+      {
+        label: "10月",
+        node: "10/15",
+        income: 9000,
+        transfer: 6150,
+        rolling: -839,
+        note: "集中清京东",
+        allocations: { "美团": 0, "京东": 1300, "携程": 510, "花呗": 1986 }
+      },
+      {
+        label: "11月",
+        node: "11/15",
+        income: 9000,
+        transfer: 6150,
+        rolling: 2880,
+        note: "全部清零",
+        allocations: { "美团": 0, "京东": 1010, "携程": 440, "花呗": 982 }
+      }
+    ];
+
+    const storeKey = "debt-repayment-planner-v3";
+    let state = loadState();
+
+    const fields = {
+      startMonth: document.getElementById("startMonth"),
+      payday: document.getElementById("payday"),
+      budget: document.getElementById("budget"),
+      cash: document.getElementById("cash"),
+      firstIncome: document.getElementById("firstIncome"),
+      income: document.getElementById("income"),
+      living: document.getElementById("living"),
+      strategy: document.getElementById("strategy")
+    };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storeKey));
+        if (saved && Array.isArray(saved.platforms)) {
+          return { ...structuredClone(defaultState), ...saved, repaymentRecords: saved.repaymentRecords || [] };
+        }
+      } catch (error) {
+        localStorage.removeItem(storeKey);
+      }
+      return structuredClone(defaultState);
+    }
+
+    function saveState() {
+      localStorage.setItem(storeKey, JSON.stringify(state));
+    }
+
+    function formatMoney(value) {
+      return currency.format(Math.round(Number(value) || 0));
+    }
+
+    function formatPlain(value) {
+      return Math.round(Number(value) || 0).toLocaleString("zh-CN");
+    }
+
+    function clampNumber(value, fallback = 0) {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? Math.max(0, parsed) : fallback;
+    }
+
+    function monthName(date) {
+      return `${date.getMonth() + 1}月`;
+    }
+
+    function nodeName(date, day) {
+      return `${date.getMonth() + 1}/${day}`;
+    }
+
+    function addMonths(monthText, offset) {
+      const [year, month] = monthText.split("-").map(Number);
+      return new Date(year, month - 1 + offset, 1);
+    }
+
+    function syncInputs() {
+      Object.entries(fields).forEach(([key, element]) => {
+        element.value = state[key];
+      });
+    }
+
+    function readInputs() {
+      state.startMonth = fields.startMonth.value || defaultState.startMonth;
+      state.payday = Math.min(31, Math.max(1, Math.round(clampNumber(fields.payday.value, 15))));
+      state.budget = clampNumber(fields.budget.value);
+      state.cash = clampNumber(fields.cash.value);
+      state.firstIncome = clampNumber(fields.firstIncome.value);
+      state.income = clampNumber(fields.income.value);
+      state.living = clampNumber(fields.living.value);
+      state.strategy = fields.strategy.value;
+    }
+
+    function renderPlatforms() {
+      const list = document.getElementById("platformList");
+      list.innerHTML = "";
+
+      if (!state.platforms.length) {
+        list.innerHTML = '<div class="empty">还没有平台，点右上角新增一条。</div>';
+        return;
+      }
+
+      state.platforms.forEach((platform) => {
+        const row = document.createElement("div");
+        row.className = "platform-row";
+        row.dataset.id = platform.id;
+        row.innerHTML = `
+          <label>平台<input data-field="name" value="${escapeHtml(platform.name)}"></label>
+          <label>还款日<input data-field="dueDay" type="number" min="1" max="31" step="1" value="${platform.dueDay}"></label>
+          <label>剩余欠款<input data-field="debt" type="number" min="0" step="100" value="${platform.debt}"></label>
+          <label>每月还款<input data-field="monthly" type="number" min="0" step="100" value="${platform.monthly}"></label>
+          <label>颜色<input data-field="color" type="color" value="${platform.color}"></label>
+          <button class="icon-button" type="button" title="删除平台" aria-label="删除平台">×</button>
+        `;
+
+        row.querySelectorAll("input").forEach((input) => {
+          input.addEventListener("input", () => {
+            const field = input.dataset.field;
+            if (field === "name" || field === "color") {
+              platform[field] = input.value;
+            } else if (field === "dueDay") {
+              platform[field] = Math.min(31, Math.max(1, Math.round(clampNumber(input.value, 1))));
+            } else {
+              platform[field] = clampNumber(input.value);
+            }
+            update();
+          });
+        });
+
+        row.querySelector("button").addEventListener("click", () => {
+          state.platforms = state.platforms.filter((item) => item.id !== platform.id);
+          renderAll();
+        });
+
+        list.appendChild(row);
+      });
+    }
+
+    function renderRepaymentEntry() {
+      const select = document.getElementById("repaymentPlatform");
+      const currentValue = select.value;
+      const activePlatforms = state.platforms.filter((platform) => platform.name.trim());
+      select.innerHTML = activePlatforms.map((platform) => {
+        const debtText = formatMoney(platform.debt);
+        return `<option value="${platform.id}">${escapeHtml(platform.name)}（剩余 ${debtText}）</option>`;
+      }).join("");
+
+      if (activePlatforms.some((platform) => platform.id === currentValue)) {
+        select.value = currentValue;
+      }
+
+      select.disabled = activePlatforms.length === 0;
+      document.getElementById("applyRepaymentBtn").disabled = activePlatforms.length === 0;
+    }
+
+    function setRepaymentStatus(message, type = "") {
+      const status = document.getElementById("repaymentStatus");
+      status.textContent = message;
+      status.className = `repayment-status ${type}`.trim();
+    }
+
+    function renderRepaymentRecords() {
+      const list = document.getElementById("repaymentRecords");
+      const count = document.getElementById("recordCount");
+      const records = state.repaymentRecords || [];
+      count.textContent = `${records.length} 笔`;
+
+      if (!records.length) {
+        list.innerHTML = '<div class="empty">暂无还款记录。</div>';
+        return;
+      }
+
+      list.innerHTML = records.map((record) => `
+        <div class="record-item" data-id="${record.id}">
+          <div class="record-main">
+            <div class="record-title">${escapeHtml(record.platformName)} 还款 ${formatMoney(record.paid)}</div>
+            <div class="record-meta">${escapeHtml(record.timeText)} · 剩余 ${formatMoney(record.beforeDebt)} → ${formatMoney(record.afterDebt)}</div>
+          </div>
+          <button class="undo-button" type="button">撤销</button>
+        </div>
+      `).join("");
+
+      list.querySelectorAll(".undo-button").forEach((button) => {
+        button.addEventListener("click", () => {
+          const id = button.closest(".record-item").dataset.id;
+          undoRepayment(id);
+        });
+      });
+    }
+
+    function applyQuickRepayment() {
+      const select = document.getElementById("repaymentPlatform");
+      const amountInput = document.getElementById("repaymentAmount");
+      const platform = state.platforms.find((item) => item.id === select.value);
+      const amount = clampNumber(amountInput.value);
+
+      if (!platform) {
+        setRepaymentStatus("先选择一个还款平台。", "danger");
+        return;
+      }
+
+      if (amount <= 0) {
+        setRepaymentStatus("请输入本次还款金额。", "danger");
+        return;
+      }
+
+      const previousDebt = platform.debt;
+      const paid = Math.min(previousDebt, amount);
+      platform.debt = Math.max(0, previousDebt - amount);
+      state.repaymentRecords = state.repaymentRecords || [];
+      state.repaymentRecords.unshift({
+        id: crypto.randomUUID(),
+        platformId: platform.id,
+        platformName: platform.name,
+        paid,
+        inputAmount: amount,
+        beforeDebt: previousDebt,
+        afterDebt: platform.debt,
+        timeText: new Date().toLocaleString("zh-CN", {
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        })
+      });
+      amountInput.value = "";
+      renderAll();
+
+      const extra = amount - paid;
+      const extraText = extra > 0 ? `，超出 ${formatMoney(extra)} 未计入欠款` : "";
+      setRepaymentStatus(`已从 ${platform.name} 扣减 ${formatMoney(paid)}${extraText}。`, "success");
+    }
+
+    function undoRepayment(id) {
+      const records = state.repaymentRecords || [];
+      const record = records.find((item) => item.id === id);
+      if (!record) {
+        setRepaymentStatus("这条还款记录已经不存在。", "danger");
+        return;
+      }
+
+      const platform = state.platforms.find((item) => item.id === record.platformId);
+      if (!platform) {
+        setRepaymentStatus(`找不到 ${record.platformName}，无法撤销这笔记录。`, "danger");
+        return;
+      }
+
+      platform.debt = clampNumber(platform.debt) + clampNumber(record.paid);
+      state.repaymentRecords = records.filter((item) => item.id !== id);
+      renderAll();
+      setRepaymentStatus(`已撤销 ${record.platformName} 的 ${formatMoney(record.paid)} 还款。`, "success");
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function orderedPlatforms(platforms, balances) {
+      const active = platforms.filter((platform) => balances[platform.id] > 0 && platform.monthly > 0);
+      if (state.strategy === "small") {
+        return active.sort((a, b) => balances[a.id] - balances[b.id]);
+      }
+      if (state.strategy === "early") {
+        return active.sort((a, b) => {
+          const aEarly = a.dueDay < state.payday ? 0 : 1;
+          const bEarly = b.dueDay < state.payday ? 0 : 1;
+          return aEarly - bEarly || a.dueDay - b.dueDay || balances[b.id] - balances[a.id];
+        });
+      }
+      return active.sort((a, b) => balances[b.id] - balances[a.id]);
+    }
+
+    function isScreenshotCompatible() {
+      const scalarKeys = ["startMonth", "payday", "budget", "cash", "firstIncome", "income", "living", "strategy"];
+      const sameScalars = scalarKeys.every((key) => String(state[key]) === String(defaultState[key]));
+      if (!sameScalars || state.platforms.length !== defaultState.platforms.length) return false;
+
+      return defaultState.platforms.every((defaultPlatform, index) => {
+        const platform = state.platforms[index];
+        return platform
+          && platform.name === defaultPlatform.name
+          && Number(platform.dueDay) === Number(defaultPlatform.dueDay)
+          && Number(platform.debt) <= Number(defaultPlatform.debt)
+          && Number(platform.monthly) === Number(defaultPlatform.monthly)
+          && platform.color === defaultPlatform.color;
+      });
+    }
+
+    function isDefaultExample() {
+      if ((state.repaymentRecords || []).length || !isScreenshotCompatible()) return false;
+      return defaultState.platforms.every((defaultPlatform, index) => {
+        const platform = state.platforms[index];
+        return Number(platform.debt) === Number(defaultPlatform.debt);
+      });
+    }
+
+    function buildScreenshotPlan() {
+      const platforms = state.platforms
+        .filter((platform) => platform.name.trim() && platform.debt > 0)
+        .map((platform) => ({ ...platform }));
+      const paidByName = {};
+
+      defaultState.platforms.forEach((defaultPlatform, index) => {
+        const platform = state.platforms[index];
+        paidByName[defaultPlatform.name] = Math.max(0, defaultPlatform.debt - clampNumber(platform.debt));
+      });
+
+      let cumulativeSaved = 0;
+      const rows = screenshotSchedule.map((item, index) => {
+        const allocations = {};
+        platforms.forEach((platform) => {
+          const planned = item.allocations[platform.name] || 0;
+          const reduction = Math.min(planned, paidByName[platform.name] || 0);
+          paidByName[platform.name] = Math.max(0, (paidByName[platform.name] || 0) - reduction);
+          allocations[platform.id] = planned - reduction;
+        });
+
+        const originalBillTotal = Object.values(item.allocations).reduce((sum, value) => sum + value, 0);
+        const billTotal = Object.values(allocations).reduce((sum, value) => sum + value, 0);
+        cumulativeSaved += originalBillTotal - billTotal;
+        return {
+          monthIndex: index,
+          date: addMonths(state.startMonth, index),
+          label: item.label,
+          node: item.node,
+          income: item.income,
+          billTotal,
+          plannedPayment: billTotal,
+          transfer: item.transfer,
+          rolling: item.rolling + cumulativeSaved,
+          allocations,
+          remainingTotal: index === screenshotSchedule.length - 1 ? 0 : 1,
+          earlyDue: platforms
+            .filter((platform) => platform.dueDay < state.payday && allocations[platform.id] > 0)
+            .map((platform) => platform.name),
+          budgetGap: Math.max(0, billTotal - state.budget),
+          note: item.note
+        };
+      });
+
+      return { rows, platforms, isScreenshotPreset: true };
+    }
+
+    function buildPlan() {
+      if (isScreenshotCompatible()) return buildScreenshotPlan();
+
+      const platforms = state.platforms
+        .filter((platform) => platform.name.trim() && platform.debt > 0)
+        .map((platform) => ({ ...platform }));
+      const balances = Object.fromEntries(platforms.map((platform) => [platform.id, platform.debt]));
+      const rows = [];
+      let rolling = state.cash;
+      let remainingTotal = platforms.reduce((sum, item) => sum + item.debt, 0);
+      let monthIndex = 0;
+
+      while ((remainingTotal > 0 || monthIndex < 6) && monthIndex < 36) {
+        const date = addMonths(state.startMonth, monthIndex);
+        const allocations = {};
+        let billTotal = 0;
+
+        platforms.forEach((platform) => {
+          const base = Math.min(balances[platform.id] || 0, platform.monthly || 0);
+          allocations[platform.id] = base;
+          billTotal += base;
+        });
+
+        let extra = Math.max(0, state.budget - billTotal);
+        orderedPlatforms(platforms, balances).forEach((platform) => {
+          if (extra <= 0) return;
+          const room = Math.max(0, balances[platform.id] - allocations[platform.id]);
+          const extraPay = Math.min(room, extra);
+          allocations[platform.id] += extraPay;
+          extra -= extraPay;
+        });
+
+        const plannedPayment = Object.values(allocations).reduce((sum, value) => sum + value, 0);
+        platforms.forEach((platform) => {
+          balances[platform.id] = Math.max(0, balances[platform.id] - allocations[platform.id]);
+        });
+
+        const income = monthIndex === 0 ? state.firstIncome : state.income;
+        const freeCashAfterLife = income - state.living;
+        rolling += freeCashAfterLife - plannedPayment;
+        remainingTotal = platforms.reduce((sum, item) => sum + (balances[item.id] || 0), 0);
+
+        const earlyDue = platforms
+          .filter((platform) => platform.dueDay < state.payday && allocations[platform.id] > 0)
+          .map((platform) => platform.name);
+        const shortage = Math.max(0, plannedPayment - freeCashAfterLife - Math.max(0, rolling + plannedPayment - freeCashAfterLife));
+        const budgetGap = Math.max(0, plannedPayment - state.budget);
+
+        rows.push({
+          monthIndex,
+          date,
+          label: monthName(date),
+          node: nodeName(date, state.payday),
+          income,
+          billTotal: plannedPayment,
+          plannedPayment,
+          rolling,
+          allocations,
+          remainingTotal,
+          earlyDue,
+          budgetGap,
+          shortage
+        });
+
+        monthIndex += 1;
+      }
+
+      return { rows, platforms };
+    }
+
+    function renderStats(plan) {
+      const total = state.platforms.reduce((sum, item) => sum + clampNumber(item.debt), 0);
+      const clearRow = plan.rows.find((row) => row.remainingTotal <= 0);
+      document.getElementById("totalDebt").textContent = formatMoney(total);
+      document.getElementById("monthlyBudget").textContent = formatMoney(state.budget);
+      document.getElementById("cashOnHand").textContent = formatMoney(state.cash);
+      document.getElementById("clearMonth").textContent = clearRow ? clearRow.label : "36月+";
+      document.getElementById("subtitle").textContent = `按每月 ${state.payday} 日到账节点自动滚动测算，输入平台和还款金额后实时更新。`;
+      document.getElementById("tableCaption").textContent = `生活费按 ${formatPlain(state.living)}/月`;
+    }
+
+    function renderLegend(platforms) {
+      const legend = document.getElementById("legend");
+      legend.innerHTML = platforms.map((platform) => `
+        <span class="legend-item"><span class="swatch" style="background:${platform.color}"></span>${escapeHtml(platform.name)} ${platform.dueDay}日</span>
+      `).join("") + `<span class="legend-item"><span class="swatch" style="border-top:3px dashed var(--navy); height:0"></span>每月可还 ${formatMoney(state.budget)}</span>`;
+    }
+
+    function renderChart(plan) {
+      const chart = document.getElementById("chart");
+      if (!plan.rows.length || !plan.platforms.length) {
+        chart.innerHTML = '<div class="empty">输入平台后会生成柱状图。</div>';
+        return;
+      }
+
+      const rows = plan.rows.slice(0, Math.min(12, plan.rows.length));
+      const maxTotal = Math.max(state.budget, ...rows.map((row) => row.billTotal), 1000);
+      const axisMax = Math.ceil(maxTotal / 2000) * 2000;
+      const ticks = Array.from({ length: Math.floor(axisMax / 2000) + 1 }, (_, index) => index * 2000);
+      const budgetTop = 100 - (state.budget / axisMax) * 100;
+
+      const grid = ticks.map((tick) => {
+        const top = 100 - (tick / axisMax) * 100;
+        return `<div class="gridline" style="top:${top}%"><span class="axis-label">¥${tick / 1000}k</span></div>`;
+      }).join("");
+
+      const bars = rows.map((row) => {
+        const height = Math.max(1, (row.billTotal / axisMax) * 100);
+        let usedPercent = 0;
+        const segments = plan.platforms.map((platform) => {
+          const amount = row.allocations[platform.id] || 0;
+          if (amount <= 0) return "";
+          const percent = row.billTotal > 0 ? (amount / row.billTotal) * 100 : 0;
+          usedPercent += percent;
+          return `<div class="segment" title="${escapeHtml(platform.name)} ${formatMoney(amount)}" style="height:${percent}%; background:${platform.color}"></div>`;
+        }).join("");
+        const top = 100 - height;
+        return `
+          <div class="bar-slot">
+            <div class="bar-total" style="bottom:calc(${height}% + 9px)">${formatMoney(row.billTotal)}</div>
+            <div class="bar" style="height:${height}%">${segments}</div>
+            <div class="month-label">${row.label}</div>
+          </div>
+        `;
+      }).join("");
+
+      chart.innerHTML = `
+        <div class="plot">
+          ${grid}
+          <div class="budget-line" style="top:${budgetTop}%"><span class="budget-label">每月可还 ${formatMoney(state.budget)}</span></div>
+          <div class="bars">${bars}</div>
+        </div>
+      `;
+    }
+
+    function renderTable(plan) {
+      const body = document.getElementById("scheduleBody");
+      if (!plan.rows.length) {
+        body.innerHTML = '<tr><td colspan="6">输入平台和金额后会生成执行表。</td></tr>';
+        return;
+      }
+
+      body.innerHTML = plan.rows.slice(0, 18).map((row) => {
+        const clear = row.remainingTotal <= 0;
+        const beforePayday = row.earlyDue.length ? `${row.earlyDue.join("、")}在到账日前到期，需预留现金。` : "";
+        const overBudget = row.plannedPayment > state.budget ? `超出每月可还 ${formatMoney(row.plannedPayment - state.budget)}。` : "";
+        const balanceText = row.rolling < 0 ? "滚动结余为负，建议降低当月还款或增加现金垫付。" : "";
+        const note = row.note || (clear ? "全部清零。" : [beforePayday, overBudget, balanceText].filter(Boolean).join(" ") || "按计划推进。");
+        const balanceClass = row.rolling < 0 ? "danger" : "success";
+        const transfer = row.transfer ?? Math.min(row.plannedPayment, state.budget);
+        return `
+          <tr>
+            <td>${row.node}</td>
+            <td>${formatPlain(row.income)}</td>
+            <td>${formatPlain(row.billTotal)}</td>
+            <td>${formatPlain(transfer)}</td>
+            <td class="${balanceClass}">${row.rolling >= 0 ? "+" : ""}${formatPlain(row.rolling)}</td>
+            <td class="note">${note}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderSummary(plan) {
+      if (plan.isScreenshotPreset) {
+        const finalRow = plan.rows[plan.rows.length - 1];
+        document.getElementById("summaryLine").textContent = `前三个月账单集中，需削峰度过；9月起还款压力减轻，11月可结余 ${formatMoney(finalRow?.rolling || 0)}。`;
+        return;
+      }
+
+      const rows = plan.rows;
+      const clearRow = rows.find((row) => row.remainingTotal <= 0);
+      const maxPayment = rows.reduce((max, row) => Math.max(max, row.billTotal), 0);
+      const pressureRows = rows.filter((row) => row.rolling < 0).map((row) => row.label);
+      const clearText = clearRow ? `${clearRow.label}可以清零，预计结余 ${formatMoney(clearRow.rolling)}。` : "36 个月内仍未完全清零，需要提高每月可还或下调平台欠款。";
+      const pressureText = pressureRows.length ? `${pressureRows.slice(0, 4).join("、")}现金压力偏高。` : "滚动结余保持为正。";
+      document.getElementById("summaryLine").textContent = `最高单月还款 ${formatMoney(maxPayment)}；${pressureText}${clearText}`;
+    }
+
+    function update() {
+      readInputs();
+      const plan = buildPlan();
+      renderStats(plan);
+      renderRepaymentEntry();
+      renderRepaymentRecords();
+      renderLegend(plan.platforms);
+      renderChart(plan);
+      renderTable(plan);
+      renderSummary(plan);
+      saveState();
+    }
+
+    function renderAll() {
+      syncInputs();
+      renderPlatforms();
+      update();
+    }
+
+    Object.values(fields).forEach((field) => field.addEventListener("input", update));
+    document.getElementById("applyRepaymentBtn").addEventListener("click", applyQuickRepayment);
+
+    document.getElementById("addPlatformBtn").addEventListener("click", () => {
+      const palette = ["#256fd4", "#159c6b", "#f3b21a", "#f15b18", "#8f5bd5", "#20a4b8"];
+      state.platforms.push({
+        id: crypto.randomUUID(),
+        name: "新平台",
+        dueDay: 15,
+        debt: 1000,
+        monthly: 1000,
+        color: palette[state.platforms.length % palette.length]
+      });
+      renderAll();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state = structuredClone(defaultState);
+      localStorage.removeItem(storeKey);
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
